@@ -1,0 +1,87 @@
+{
+  "name": "DACH Lead Enrichment: Impressum + VIES VAT",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dach-leads",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b2c3d4e5-0001-4000-8000-000000000001",
+      "name": "Webhook (Lead List)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "dach-leads-001"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst domains = Array.isArray(body.domains) ? body.domains.join('\\n') : String(body.domains || '');\nreturn [{ json: { domains } }];"
+      },
+      "id": "b2c3d4e5-0002-4000-8000-000000000002",
+      "name": "Normalize Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "resource": "pulse",
+        "operation": "imprintPulse",
+        "domains": "={{ $json.domains }}",
+        "verifyVatVies": true,
+        "maxPagesPerDomain": 4,
+        "memorySize": "256",
+        "maxTotalChargeUsd": 2,
+        "runTimeoutSeconds": 180
+      },
+      "id": "b2c3d4e5-0003-4000-8000-000000000003",
+      "name": "Imprint Pulse",
+      "type": "n8n-nodes-liebreich.liebreichPulse",
+      "typeVersion": 1,
+      "position": [680, 200],
+      "credentials": {
+        "liebreichApifyApi": {
+          "id": "",
+          "name": "Liebreich Software (Apify API Token)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "pulse",
+        "operation": "vatPulse",
+        "queries": "={{ $json.vatId || $json.vat_id || '' }}",
+        "fuzzySearchLeiByName": true,
+        "memorySize": "256",
+        "maxTotalChargeUsd": 1,
+        "runTimeoutSeconds": 120
+      },
+      "id": "b2c3d4e5-0004-4000-8000-000000000004",
+      "name": "VAT Pulse",
+      "type": "n8n-nodes-liebreich.liebreichPulse",
+      "typeVersion": 1,
+      "position": [680, 420],
+      "credentials": {
+        "liebreichApifyApi": {
+          "id": "",
+          "name": "Liebreich Software (Apify API Token)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Webhook (Lead List)": {
+      "main": [[{ "node": "Normalize Domains", "type": "main", "index": 0 }]]
+    },
+    "Normalize Domains": {
+      "main": [[{ "node": "Imprint Pulse", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

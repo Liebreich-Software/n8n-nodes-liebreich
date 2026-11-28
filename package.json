@@ -1,0 +1,69 @@
+{
+  "name": "n8n-nodes-liebreich",
+  "version": "1.0.0",
+  "description": "Official Liebreich Software n8n nodes for EU/DACH KYB, NIS2/DORA Supplier Audits, Impressum Extraction, VIES VAT/LEI Verification, CISA KEV/EPSS CVE Triage, BFSG/WCAG Accessibility, Public Tenders & ATS Signals.",
+  "keywords": [
+    "n8n-community-nodes-package",
+    "kyb",
+    "nis2",
+    "dora",
+    "vies",
+    "impressum",
+    "cve",
+    "wcag",
+    "bfsg",
+    "tenders",
+    "apify"
+  ],
+  "license": "MIT",
+  "homepage": "https://liebreichsoftware.com/integrations.html",
+  "author": {
+    "name": "Liebreich Software",
+    "url": "https://liebreichsoftware.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Liebreich-Software/n8n-nodes-liebreich.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Liebreich-Software/n8n-nodes-liebreich/issues"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "examples",
+    "package.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "prepack": "npm run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "n8n-workflow": "^1.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/LiebreichApifyApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/LiebreichPulse/LiebreichPulse.node.js"
+    ]
+  }
+}

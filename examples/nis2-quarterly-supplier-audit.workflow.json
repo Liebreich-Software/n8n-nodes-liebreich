@@ -1,0 +1,83 @@
+{
+  "name": "NIS2 Quarterly Supplier Audit (Liebreich Pulse)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "monthsInterval": 3,
+              "triggerAtDayOfMonth": 1,
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Quarterly Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { vendors: 'acme-corp.de\\nbeispiel-gmbh.at\\nliebreichsoftware.com' } }];"
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Supplier Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "resource": "pulse",
+        "operation": "vendorPulse",
+        "vendors": "={{ $json.vendors }}",
+        "verifyEuVatVies": true,
+        "lookupGleifLei": true,
+        "exportAuditArtifacts": true,
+        "memorySize": "256",
+        "maxTotalChargeUsd": 5,
+        "runTimeoutSeconds": 300
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Liebreich Pulse",
+      "type": "n8n-nodes-liebreich.liebreichPulse",
+      "typeVersion": 1,
+      "position": [680, 300],
+      "credentials": {
+        "liebreichApifyApi": {
+          "id": "",
+          "name": "Liebreich Software (Apify API Token)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Dossier Items",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [900, 300]
+    }
+  ],
+  "connections": {
+    "Quarterly Schedule": {
+      "main": [[{ "node": "Supplier Domains", "type": "main", "index": 0 }]]
+    },
+    "Supplier Domains": {
+      "main": [[{ "node": "Liebreich Pulse", "type": "main", "index": 0 }]]
+    },
+    "Liebreich Pulse": {
+      "main": [[{ "node": "Dossier Items", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
