@@ -1,9 +1,15 @@
 {
   "name": "n8n-nodes-liebreich",
-  "version": "1.0.0",
-  "description": "Official Liebreich Software n8n nodes for EU/DACH KYB, NIS2/DORA Supplier Audits, Impressum Extraction, VIES VAT/LEI Verification, CISA KEV/EPSS CVE Triage, BFSG/WCAG Accessibility, Public Tenders & ATS Signals.",
+  "version": "1.1.0",
+  "description": "Official Liebreich Software n8n nodes (Direct REST API — zero Apify required — plus Apify batch mode) for B2B Company Enrichment, 360° GDPR/BFSG/WCAG, NIS2/DORA KYB, XRechnung/ZUGFeRD, VIES VAT/LEI, CVE Triage & Ed25519 Proofs.",
   "keywords": [
     "n8n-community-nodes-package",
+    "b2b-enrichment",
+    "clearbit-alternative",
+    "gdpr",
+    "xrechnung",
+    "zugferd",
+    "ed25519",
     "kyb",
     "nis2",
     "dora",
@@ -60,9 +66,11 @@
   "n8n": {
     "n8nNodesApiVersion": 1,
     "credentials": [
+      "dist/credentials/LiebreichApi.credentials.js",
       "dist/credentials/LiebreichApifyApi.credentials.js"
     ],
     "nodes": [
+      "dist/nodes/LiebreichDirect/LiebreichDirect.node.js",
       "dist/nodes/LiebreichPulse/LiebreichPulse.node.js"
     ]
   }

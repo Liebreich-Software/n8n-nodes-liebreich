@@ -9,6 +9,10 @@ const assets = [
     src: join(root, 'nodes', 'LiebreichPulse', 'liebreich.svg'),
     dest: join(root, 'dist', 'nodes', 'LiebreichPulse', 'liebreich.svg'),
   },
+  {
+    src: join(root, 'nodes', 'LiebreichPulse', 'liebreich.svg'),
+    dest: join(root, 'dist', 'nodes', 'LiebreichDirect', 'liebreich.svg'),
+  },
 ];
 
 for (const { src, dest } of assets) {

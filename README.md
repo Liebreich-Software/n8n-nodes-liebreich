@@ -1,23 +1,28 @@
-# n8n-nodes-liebreich
+# n8n-nodes-liebreich (`v1.1.0`)
 
-Official **Liebreich Software** nodes for [n8n](https://n8n.io) — pay-per-event KYB, compliance, security and procurement intelligence for the EU/DACH market, powered by the [Apify](https://apify.com/liebreich-software) platform.
+Official **Liebreich Software** community nodes for [n8n](https://n8n.io) — deterministic **B2B Company Enrichment (Clearbit/Apollo alternative)**, **360° EU Website Compliance (GDPR/TDDDG + WCAG 2.2 AA / EAA / § 14 BFSG + DMARC/TLS)**, **NIS2 & EU DORA Supplier KYB**, **XRechnung 3.0 / ZUGFeRD (EN 16931)**, **EU VIES VAT & GLEIF LEI**, **CVE KEV/EPSS Triage**, and **Ed25519 Proof-Carrying Attestation Verification**.
 
-Every node execution calls the official Liebreich Software actors through the Apify REST API (`run-sync-get-dataset-items`) and streams the resulting dataset items straight into your workflow.
+### Two Nodes Included (`usableAsTool: true` for n8n AI Agents)
+1. **`Liebreich Compliance & B2B API` (`LiebreichDirect` — NEW in `v1.1.0`, Zero Apify Required!):**
+   - Calls `https://liebreichsoftware.com/api/v1/*` directly across **11 operations** with **zero credentials required** to test on the public demo tier (`8 req/min`).
+   - Unlock **120 req/min + unmasked B2B contacts & copy-paste HTML fixes** with an optional **`Liebreich Software Direct API`** credential: **[€19 Prepaid Dev/Agent Wallet (500 Pro calls = €0.038/call, never expires, zero subscription)](https://liebreichsoftware.com/pricing/?plan=agent-credits-19)** or **[€49/mo API Pro](https://liebreichsoftware.com/pricing/?plan=api-pro-49)**.
+   - Ready-to-import workflow template: [`examples/b2b-enrichment-and-360-compliance-direct.json`](examples/b2b-enrichment-and-360-compliance-direct.json).
+2. **`Liebreich Pulse` (`LiebreichPulse` — Apify Batch Mode):**
+   - Calls our **11/11 public Pay-Per-Event Apify Store actors** through the Apify REST API (`run-sync-get-dataset-items`) for large cloud batch runs.
 
-- 🌐 Website: <https://liebreichsoftware.com>
-- 🧩 Integrations: <https://liebreichsoftware.com/integrations.html>
-- 🛒 Apify Store: <https://apify.com/liebreich-software>
-- 📦 Actor docs: <https://apify.com/liebreich-software>
+- 🌐 Website & Agent Hub: <https://liebreichsoftware.com/agents/>
+- 🧩 Integrations & Pricing: <https://liebreichsoftware.com/pricing/>
+- 🔐 Ed25519 Public Verifier: <https://liebreichsoftware.com/verify/>
+- 🛒 Apify Store (11/11 Public): <https://apify.com/liebreich-software>
 
 ## Features
 
-- **8 built-in operations** in a single `Liebreich Pulse` node (part of our **9/9 live Apify Store actor portfolio**, alongside **[PrivacyGuard GDPR/Cookie/Fonts Scanner](https://apify.com/liebreich-software/privacyguard-gdpr-cookie-fonts-auditor)** available via Apify HTTP / MCP / Python SDK)
-- **`usableAsTool: true`** — n8n AI Agents can invoke every operation as a native tool
-- **Pay-Per-Event pricing** — you only pay for delivered items ($0.002–$0.15 per result)
-- **Budget guardrails** — optional `maxTotalChargeUsd` hard cap per run
-- **Header-based auth** — the Apify token is sent as `Authorization: Bearer …` header, never as a URL query parameter (no token leakage into proxy/server logs)
-- **DSGVO-friendly** — EU-hosted actors, structured output, no scraping of personal data beyond public business registers
-- Zero runtime dependencies — ships pure compiled JS, peer-depends only on `n8n-workflow`
+- **11 Direct REST API operations (`LiebreichDirect`)** — zero third-party account needed (`companyEnrich`, `website360`, `bfsgCheck`, `dsgvoCheck`, `nis2Supplier`, `domainAudit`, `impressumCheck`, `vatLeiCheck`, `cveTriage`, `erechnungCheck`, `verifyAttestation`)
+- **8 Apify batch operations (`LiebreichPulse`)** — full backwards compatibility with `v1.0.0`
+- **`usableAsTool: true`** on both nodes — n8n AI Agents invoke every tool natively
+- **Ed25519 Proof-Carrying Attestations** — every compliance & enrichment response includes a tamper-evident Ed25519 signature verifiable against `/.well-known/jwks.json`
+- **Header-based auth** — keys sent strictly via HTTP headers (`X-Liebreich-Api-Key` / `Authorization: Bearer`), never in URL query strings
+- **Zero runtime dependencies** — pure compiled TypeScript, peer-depends only on `n8n-workflow`
 
 ## Installation
 
