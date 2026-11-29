@@ -11,7 +11,7 @@ Every node execution calls the official Liebreich Software actors through the Ap
 
 ## Features
 
-- **8 production-grade operations** in a single `Liebreich Pulse` node
+- **8 built-in operations** in a single `Liebreich Pulse` node (part of our **9/9 live Apify Store actor portfolio**, alongside **[PrivacyGuard GDPR/Cookie/Fonts Scanner](https://apify.com/liebreich-software/privacyguard-gdpr-cookie-fonts-auditor)** available via Apify HTTP / MCP / Python SDK)
 - **`usableAsTool: true`** — n8n AI Agents can invoke every operation as a native tool
 - **Pay-Per-Event pricing** — you only pay for delivered items ($0.002–$0.15 per result)
 - **Budget guardrails** — optional `maxTotalChargeUsd` hard cap per run
@@ -61,6 +61,7 @@ The credential is verified on save via `GET /users/me`. The token is transmitted
 | Audit Domain Cyber, DNS, TLS & Spoofing Posture | [`domaintrust-b2b-security-rdap-mcp`](https://apify.com/liebreich-software/domaintrust-b2b-security-rdap-mcp) | $0.05 / domain |
 | Monitor EU TED & German Public Tenders | [`tenderpulse-eu-dach-procurement-ai`](https://apify.com/liebreich-software/tenderpulse-eu-dach-procurement-ai) | $0.04 / tender |
 | Extract Verified B2B Hiring & Tech-Stack Signals | [`atspulse-multi-ats-hiring-signals`](https://apify.com/liebreich-software/atspulse-multi-ats-hiring-signals) | $0.002 / job · $0.01 / signal |
+| *(Portfolio Actor #9 — via Apify API / MCP / Python SDK)* Audit GDPR, Pre-Consent Cookies & Google Fonts | [`privacyguard-gdpr-cookie-fonts-auditor`](https://apify.com/liebreich-software/privacyguard-gdpr-cookie-fonts-auditor) | $0.02 / URL |
 
 ### Common options (all operations)
 
