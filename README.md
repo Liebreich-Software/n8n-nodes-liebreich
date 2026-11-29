@@ -58,7 +58,7 @@ The credential is verified on save via `GET /users/me`. The token is transmitted
 | Verify EU VIES VAT & GLEIF LEI | [`vatpulse-eu-vies-vat-lei-kyb-verifier`](https://apify.com/liebreich-software/vatpulse-eu-vies-vat-lei-kyb-verifier) | $0.01 / entity |
 | Enrich CVEs with CISA KEV, EPSS & NVD | [`secpulse-cve-epss-cisa-kev-enricher`](https://apify.com/liebreich-software/secpulse-cve-epss-cisa-kev-enricher) | $0.008 / CVE |
 | Audit Website Accessibility WCAG 2.2 AA & EU BFSG | [`barrierpulse-wcag-bfsg-accessibility-auditor`](https://apify.com/liebreich-software/barrierpulse-wcag-bfsg-accessibility-auditor) | $0.02 / page |
-| Audit Domain Cyber, DNS, TLS & Spoofing Posture | [`domaintrust-b2b-security-rdap-mcp`](https://apify.com/liebreich-software/domaintrust-b2b-security-rdap-mcp) | $0.05 / domain |
+| Audit Domain Cyber, DNS, TLS & Spoofing Posture | [`domaintrust-b2b-security-rdap-mcp`](https://apify.com/liebreich-software/domaintrust-b2b-security-rdap-mcp) | $0.015 / domain |
 | Monitor EU TED & German Public Tenders | [`tenderpulse-eu-dach-procurement-ai`](https://apify.com/liebreich-software/tenderpulse-eu-dach-procurement-ai) | $0.04 / tender |
 | Extract Verified B2B Hiring & Tech-Stack Signals | [`atspulse-multi-ats-hiring-signals`](https://apify.com/liebreich-software/atspulse-multi-ats-hiring-signals) | $0.002 / job · $0.01 / signal |
 | *(Portfolio Actor #9 — via Apify API / MCP / Python SDK)* Audit GDPR, Pre-Consent Cookies & Google Fonts | [`privacyguard-gdpr-cookie-fonts-auditor`](https://apify.com/liebreich-software/privacyguard-gdpr-cookie-fonts-auditor) | $0.02 / URL |
