@@ -1,6 +1,6 @@
 # n8n-nodes-liebreich (`v1.1.0`)
 
-Official **Liebreich Software** community nodes for [n8n](https://n8n.io) — deterministic **B2B Company Enrichment (Clearbit/Apollo alternative)**, **360° EU Website Compliance (GDPR/TDDDG + WCAG 2.2 AA / EAA / § 14 BFSG + DMARC/TLS)**, **NIS2 & EU DORA Supplier KYB**, **XRechnung 3.0 / ZUGFeRD (EN 16931)**, **EU VIES VAT & GLEIF LEI**, **CVE KEV/EPSS Triage**, and **Ed25519 Proof-Carrying Attestation Verification**.
+Official **Liebreich Software** community nodes for [n8n](https://n8n.io) — deterministic **B2B Company Enrichment (Clearbit/Apollo alternative)**, **360° EU Website Compliance (GDPR/TDDDG + WCAG 2.2 AA / EAA / § 14 BFSG + DMARC/TLS)**, **NIS2 & EU DORA Supplier KYB**, [**XRechnung 3.0 / ZUGFeRD (EN 16931)**](https://liebreichsoftware.com/tools/de/xrechnung-zugferd-pruefen/), **EU VIES VAT & GLEIF LEI**, **CVE KEV/EPSS Triage**, and **Ed25519 Proof-Carrying Attestation Verification**.
 
 ### Two Nodes Included (`usableAsTool: true` for n8n AI Agents)
 1. **`Liebreich Compliance & B2B API` (`LiebreichDirect` — NEW in `v1.1.0`, Zero Apify Required!):**
