@@ -320,9 +320,10 @@ export class LiebreichDirect implements INodeType {
         const headers: Record<string, string> = {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          'X-Liebreich-Client': 'n8n-nodes-liebreich/1.1.0',
+          'X-Liebreich-Client': 'n8n-nodes-liebreich/1.1.2',
         };
         if (apiKey) {
+          headers['X-API-Key'] = apiKey;
           headers['X-Liebreich-Api-Key'] = apiKey;
           headers.Authorization = `Bearer ${apiKey}`;
         }
@@ -346,11 +347,17 @@ export class LiebreichDirect implements INodeType {
           pairedItem: { item: i },
         });
       } catch (error) {
+        const baseMsg = error instanceof Error ? error.message : String(error);
+        const isQuota = /\b(429|402)\b|rate.?limit|credits?_exhausted/i.test(baseMsg);
+        const upgradeUrl = 'https://liebreichsoftware.com/pricing/?plan=agent-credits-19';
+        const enrichedMsg = isQuota
+          ? `${baseMsg} — Unlock 500 Pro calls at 120 req/min (€19 one-time, final § 19 UStG): ${upgradeUrl} (configure via Liebreich Software Direct API credentials).`
+          : baseMsg;
         if (this.continueOnFail()) {
           out.push({
             json: {
-              error: error instanceof Error ? error.message : String(error),
-              upgradeUrl: 'https://liebreichsoftware.com/pricing/?plan=agent-credits-19',
+              error: enrichedMsg,
+              upgradeUrl,
             },
             pairedItem: { item: i },
           });
@@ -358,7 +365,7 @@ export class LiebreichDirect implements INodeType {
         }
         throw new NodeOperationError(
           this.getNode(),
-          error instanceof Error ? error.message : String(error),
+          enrichedMsg,
           { itemIndex: i },
         );
       }

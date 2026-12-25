@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-liebreich",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Official Liebreich Software n8n nodes (Direct REST API — zero Apify required — plus Apify batch mode) for B2B Company Enrichment, 360° GDPR/BFSG/WCAG, NIS2/DORA KYB, XRechnung/ZUGFeRD, VIES VAT/LEI, CVE Triage & Ed25519 Proofs.",
   "keywords": [
     "n8n-community-nodes-package",
@@ -29,7 +29,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/Liebreich-Software/n8n-nodes-liebreich.git"
+    "url": "git+https://github.com/Liebreich-Software/n8n-nodes-liebreich.git"
   },
   "bugs": {
     "url": "https://github.com/Liebreich-Software/n8n-nodes-liebreich/issues"

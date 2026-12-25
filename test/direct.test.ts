@@ -100,7 +100,7 @@ describe('LiebreichDirect (v1.1.0 Direct REST API Node)', () => {
     const reqArg = httpRequest.mock.calls[0][0] as Record<string, unknown>;
     expect(reqArg.url).toBe('https://liebreichsoftware.com/api/v1/company-enrich');
     expect((reqArg.headers as Record<string, string>)['X-Liebreich-Client']).toBe(
-      'n8n-nodes-liebreich/1.1.0',
+      'n8n-nodes-liebreich/1.1.2',
     );
     expect((reqArg.headers as Record<string, string>).Authorization).toBeUndefined();
   });
@@ -117,6 +117,7 @@ describe('LiebreichDirect (v1.1.0 Direct REST API Node)', () => {
     expect(items[0].json).toEqual({ overallScore: 92, overallGrade: 'A' });
     const reqArg = httpRequest.mock.calls[0][0] as Record<string, unknown>;
     expect(reqArg.url).toBe('https://liebreichsoftware.com/api/v1/website-360-check');
+    expect((reqArg.headers as Record<string, string>)['X-API-Key']).toBe('lb_live_demo_token');
     expect((reqArg.headers as Record<string, string>)['X-Liebreich-Api-Key']).toBe('lb_live_demo_token');
     expect((reqArg.headers as Record<string, string>).Authorization).toBe('Bearer lb_live_demo_token');
   });
@@ -133,5 +134,17 @@ describe('LiebreichDirect (v1.1.0 Direct REST API Node)', () => {
     const [items] = await node.execute.call(ctx);
     expect(items[0].json.error).toContain('429');
     expect(items[0].json.upgradeUrl).toBe('https://liebreichsoftware.com/pricing/?plan=agent-credits-19');
+  });
+
+  it('includes self-serve upgradeUrl directly in thrown NodeOperationError on HTTP 429', async () => {
+    const node = new LiebreichDirect();
+    const { ctx } = makeDirectExec({
+      params: { operation: 'erechnungCheck', xmlContent: '<Invoice/>' },
+      creds: null,
+      httpError: new Error('HTTP 429 rate limit exceeded'),
+      continueOnFail: false,
+    });
+
+    await expect(node.execute.call(ctx)).rejects.toThrow(/agent-credits-19/);
   });
 });
