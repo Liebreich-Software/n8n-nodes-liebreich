@@ -65,3 +65,30 @@ describe('example workflows', () => {
     expect(ops).toEqual(['imprintPulse', 'vatPulse']);
   });
 });
+
+describe('zero-dependency shop acceptance workflow', () => {
+  it('uses only standard built-in n8n nodes, two website-360-check calls, and zero auto-send nodes', () => {
+    const parsed = JSON.parse(
+      readFileSync(join(examplesDir, 'shop-abnahme-vorher-nachher-360-bfsg.json'), 'utf8'),
+    );
+    const allowedTypes = new Set([
+      'n8n-nodes-base.manualTrigger',
+      'n8n-nodes-base.set',
+      'n8n-nodes-base.httpRequest',
+      'n8n-nodes-base.code',
+      'n8n-nodes-base.stickyNote',
+    ]);
+    for (const node of parsed.nodes as Array<{ type: string; name: string }>) {
+      expect(allowedTypes.has(node.type), `Disallowed node type: ${node.type} (${node.name})`).toBe(true);
+    }
+    const httpNodes = parsed.nodes.filter((n: { type: string }) => n.type === 'n8n-nodes-base.httpRequest');
+    expect(httpNodes).toHaveLength(2);
+    expect(parsed.active).toBe(false);
+    const codeNodes = parsed.nodes.filter((n: { type: string }) => n.type === 'n8n-nodes-base.code');
+    expect(codeNodes).toHaveLength(2);
+    const joinedCode = codeNodes.map((n: { parameters: { jsCode: string } }) => n.parameters.jsCode).join('\n');
+    expect(joinedCode).toContain('Prüfung unvollständig');
+    expect(joinedCode).toContain('§ 1 / § 3 Abs. 3 BFSG');
+    expect(joinedCode).toContain('https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=bundle-360-199&src=n8n-abnahme');
+  });
+});

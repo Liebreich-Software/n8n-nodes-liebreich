@@ -1,0 +1,285 @@
+{
+  "name": "Shop-Abnahme vor & nach dem Fix (360° BFSG/DSGVO/Impressum/Cyber — Zero Dependency)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Shop-Abnahme vor & nach dem Fix (Zero Dependency, DE)\n\nImportierbarer Standard-n8n-Workflow für **Shopify-, Shopware- und WooCommerce-Agenturen** — **ohne** zusätzliche Pakete, **ohne** Community-Node und **ohne** Pflicht-API-Key.\n\n### Was der Workflow tut\n1. Führt **2 technische Prüfungen** (Vorher & Nachher) über `POST https://liebreichsoftware.com/api/v1/website-360-check` auf einer **vom Shop-Betreiber freigegebenen URL** aus.\n2. Berechnet ein ehrliches Delta über alle 4 Säulen (DSGVO/§ 25 TDDDG, BFSG/WCAG 2.2 AA, § 5 DDG Impressum, Cyber/DNS/TLS) sowie sichtbare Top-Befunde.\n3. Schützt mit einem expliziten **`Prüfung unvollständig`-Guard**, sobald `coverage === \"limited\"`, `overallScore == null` oder eine Säule blockiert/client-seitig gerendert ist.\n4. Erstellt ein **lokales, druckfertiges HTML Abnahme-Protokoll** (`json.htmlReport` + `binary.report`) — **null Auto-Versand**, **keine BFSG-Zertifizierung**, Hinweis zu § 1 / § 3 Abs. 3 BFSG.\n\n### Setup (60 Sekunden)\n- In **Shop-Konfiguration (Vorher/Nachher)** `beforeUrl` und `afterUrl` auf die freigegebene Shop-URL setzen (optional `projektName`, `releaseReferenz`, `optionalApiKey`).\n- **Free-Tier:** leerer `optionalApiKey` funktioniert direkt (8 Req/Min). Für 120 Req/Min optionalen `X-API-Key` (`lb_live_...`) eintragen.\n- **Hinweis zum 5-Min.-API-Cache:** Bei identischer URL für Vorher & Nachher entweder zwei URLs (z. B. Alt-Live vs. Staging) vergleichen oder >= 5 Min. Abstand nach dem Deployment lassen.",
+        "height": 460,
+        "width": 470,
+        "color": 1
+      },
+      "id": "abn-sticky-0001",
+      "name": "Hinweis — Übersicht & Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Konfiguration & 2 Prüfungen (Vorher / Nachher)\nStandard `httpRequest`-Nodes — funktioniert im Free-Tier ohne API-Key (`onError: continueRegularOutput`, damit Fehler sauber als `Prüfung unvollständig` protokolliert werden).",
+        "height": 110,
+        "width": 820,
+        "color": 5
+      },
+      "id": "abn-sticky-0002",
+      "name": "Hinweis — Schritt 1 & 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Delta-Guard & lokales HTML-Protokoll\nKein Auto-Versand (kein SMTP/Slack). HTML liegt als `json.htmlReport` und herunterladbares `binary.report` vor.",
+        "height": 110,
+        "width": 520,
+        "color": 4
+      },
+      "id": "abn-sticky-0003",
+      "name": "Hinweis — Schritt 3 & 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "abn-node-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "abn-cfg-projekt",
+              "name": "projektName",
+              "value": "Muster-Shop Release-Abnahme",
+              "type": "string"
+            },
+            {
+              "id": "abn-cfg-release",
+              "name": "releaseReferenz",
+              "value": "release-2026-12-bfsg-fix",
+              "type": "string"
+            },
+            {
+              "id": "abn-cfg-before",
+              "name": "beforeUrl",
+              "value": "https://example.com",
+              "type": "string"
+            },
+            {
+              "id": "abn-cfg-after",
+              "name": "afterUrl",
+              "value": "https://example.com",
+              "type": "string"
+            },
+            {
+              "id": "abn-cfg-apikey",
+              "name": "optionalApiKey",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "abn-cfg-apiurl",
+              "name": "apiUrl",
+              "value": "https://liebreichsoftware.com/api/v1/website-360-check",
+              "type": "string"
+            },
+            {
+              "id": "abn-cfg-filename",
+              "name": "outputDateiname",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "abn-cfg-freigabe",
+              "name": "freigabeHinweis",
+              "value": "Nur für vom Shop-Betreiber freigegebene URLs verwenden.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "abn-node-config",
+      "name": "Shop-Konfiguration (Vorher/Nachher)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Shop-Konfiguration (Vorher/Nachher)').first().json.apiUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-Key",
+              "value": "={{ $('Shop-Konfiguration (Vorher/Nachher)').first().json.optionalApiKey || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domain: $('Shop-Konfiguration (Vorher/Nachher)').first().json.beforeUrl }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "abn-node-before",
+      "name": "Check 1 — Vorher (Baseline)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        620,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Shop-Konfiguration (Vorher/Nachher)').first().json.apiUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-Key",
+              "value": "={{ $('Shop-Konfiguration (Vorher/Nachher)').first().json.optionalApiKey || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domain: $('Shop-Konfiguration (Vorher/Nachher)').first().json.afterUrl }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "abn-node-after",
+      "name": "Check 2 — Nachher (Release)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        840,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Vergleicht zwei Liebreich website-360-check Läufe (Vorher vs. Nachher).\n// Guard: Bei coverage === \"limited\", overallScore == null, begrenzten Säulen oder API-Fehlern\n// wird ausdrücklich \"Prüfung unvollständig\" ausgegeben — niemals ein Fake-0-Befund oder OK-Siegel.\nconst cfg = $('Shop-Konfiguration (Vorher/Nachher)').first().json || {};\nconst beforeRaw = $('Check 1 — Vorher (Baseline)').first().json || {};\nconst afterRaw = $input.first().json || {};\n\nconst PILLARS = [\n  { key: 'dsgvo', label: 'DSGVO / § 25 TDDDG' },\n  { key: 'bfsg', label: 'BFSG / WCAG 2.2 AA' },\n  { key: 'impressum', label: 'Impressum (§ 5 DDG)' },\n  { key: 'cyber', label: 'Cyber / DNS / TLS' },\n];\n\nconst BAD_PILLAR_STATUSES = new Set([\n  'error',\n  'unreachable',\n  'not_found',\n  'not_html',\n  'ssrf_blocked',\n  'client_rendered',\n  'limited',\n]);\n\nfunction normalizeFindingList(raw) {\n  const pillars = raw && typeof raw.pillars === 'object' ? raw.pillars : {};\n  const map = new Map();\n  for (const pillarKey of ['dsgvo', 'bfsg']) {\n    const pillar = pillars[pillarKey];\n    const items = pillar && Array.isArray(pillar.topFindings) ? pillar.topFindings : [];\n    for (const f of items) {\n      if (!f || typeof f !== 'object') continue;\n      const ruleId = String(f.ruleId || f.code || '').trim();\n      const title = String(f.title || f.message || f.description || ruleId || 'Unbenannter Befund').trim();\n      const id = (pillarKey + ':' + (ruleId || title)).toLowerCase();\n      if (map.has(id)) continue;\n      map.set(id, {\n        id,\n        pillar: pillarKey,\n        ruleId: ruleId || null,\n        title,\n        severity: String(f.severity || 'info').toLowerCase(),\n        legalRef: f.legalRef || f.wcagCriterion || null,\n      });\n    }\n  }\n  return Array.from(map.values());\n}\n\nfunction inspectScan(raw, label) {\n  const reasons = [];\n  if (!raw || typeof raw !== 'object') {\n    reasons.push(label + ': Keine gültige JSON-Antwort erhalten.');\n    return {\n      label,\n      ok: false,\n      incomplete: true,\n      reasons,\n      domain: null,\n      url: null,\n      auditedAtIso: null,\n      overallScore: null,\n      overallGrade: '–',\n      coverage: 'limited',\n      limitedPillars: ['dsgvo', 'bfsg', 'impressum', 'cyber'],\n      totalFindingCount: null,\n      cached: false,\n      proof: null,\n      pillars: {},\n      findings: [],\n    };\n  }\n\n  if (raw.error) {\n    const errMsg = typeof raw.error === 'string'\n      ? raw.error\n      : (raw.error.message || raw.error.code || JSON.stringify(raw.error));\n    reasons.push(label + ': API-Fehler (' + String(errMsg).slice(0, 180) + ')');\n  }\n  if (raw.statusCode && Number(raw.statusCode) >= 400) {\n    reasons.push(label + ': HTTP-Status ' + String(raw.statusCode));\n  }\n\n  const hasScore = raw.overallScore !== null && raw.overallScore !== undefined && Number.isFinite(Number(raw.overallScore));\n  const overallScore = hasScore ? Number(raw.overallScore) : null;\n  const coverage = String(raw.coverage || (hasScore ? 'unknown' : 'limited')).toLowerCase();\n  const limitedPillars = Array.isArray(raw.limitedPillars) ? raw.limitedPillars.map(String) : [];\n\n  if (!raw.pillars || typeof raw.pillars !== 'object') {\n    reasons.push(label + ': Säulen-Daten (pillars) fehlen in der Antwort.');\n  }\n  if (coverage === 'limited') {\n    reasons.push(label + ': Abdeckung ist \"limited\" (Teilprüfung).');\n  }\n  if (overallScore === null) {\n    reasons.push(label + ': overallScore ist null / nicht ermittelbar.');\n  }\n  if (limitedPillars.length > 0) {\n    reasons.push(label + ': Eingeschränkte Säulen: ' + limitedPillars.join(', '));\n  }\n\n  const pillarsOut = {};\n  const rawPillars = raw.pillars && typeof raw.pillars === 'object' ? raw.pillars : {};\n  for (const p of PILLARS) {\n    const obj = rawPillars[p.key];\n    if (!obj || typeof obj !== 'object') {\n      pillarsOut[p.key] = { label: p.label, status: 'missing', score: null, grade: '–', incomplete: true };\n      reasons.push(label + ': Säule \"' + p.label + '\" fehlt.');\n      continue;\n    }\n    const pStatus = String(obj.status || 'unknown');\n    const pHasScore = obj.score !== null && obj.score !== undefined && Number.isFinite(Number(obj.score));\n    const pScore = pHasScore ? Number(obj.score) : null;\n    const pIncomplete = !pHasScore || BAD_PILLAR_STATUSES.has(pStatus.toLowerCase());\n    if (pIncomplete) {\n      reasons.push(label + ': Säule \"' + p.label + '\" unvollständig (Status: ' + pStatus + ').');\n    }\n    pillarsOut[p.key] = {\n      label: p.label,\n      status: pStatus,\n      score: pScore,\n      grade: obj.grade || '–',\n      incomplete: pIncomplete,\n      clientRendered: Boolean(obj.clientRendered),\n      dmarcPolicy: obj.dmarcPolicy ?? null,\n      tlsVersion: obj.tlsVersion ?? null,\n      hasStatement: typeof obj.hasStatement === 'boolean' ? obj.hasStatement : null,\n      findingCount: typeof obj.findingCount === 'number' ? obj.findingCount : null,\n      externalFontCount: typeof obj.externalFontCount === 'number' ? obj.externalFontCount : null,\n      eagerTrackerCount: typeof obj.eagerTrackerCount === 'number' ? obj.eagerTrackerCount : null,\n      trackingCookieCount: typeof obj.trackingCookieCount === 'number' ? obj.trackingCookieCount : null,\n      vatId: obj.vatId ?? null,\n      registerNumber: obj.registerNumber ?? null,\n    };\n  }\n\n  const proof = raw.proof && typeof raw.proof === 'object'\n    ? {\n        alg: raw.proof.alg || null,\n        kid: raw.proof.kid || null,\n        issuedAtIso: raw.proof.issuedAtIso || null,\n        payloadSha256: raw.proof.payloadSha256 || null,\n        verifyUrl: raw.proof.verifyUrl || 'https://liebreichsoftware.com/verify/',\n      }\n    : null;\n\n  const uniqueReasons = Array.from(new Set(reasons));\n  const incomplete = uniqueReasons.length > 0;\n  return {\n    label,\n    ok: !incomplete,\n    incomplete,\n    reasons: uniqueReasons,\n    domain: raw.domain || null,\n    url: raw.url || null,\n    auditedAtIso: raw.auditedAtIso || null,\n    overallScore,\n    overallGrade: raw.overallGrade || '–',\n    coverage,\n    limitedPillars,\n    totalFindingCount: Number.isFinite(Number(raw.totalFindingCount)) && raw.totalFindingCount !== null && raw.totalFindingCount !== undefined\n      ? Number(raw.totalFindingCount)\n      : null,\n    cached: Boolean(raw.cached),\n    proof,\n    pillars: pillarsOut,\n    findings: normalizeFindingList(raw),\n  };\n}\n\nconst before = inspectScan(beforeRaw, 'Vorher');\nconst after = inspectScan(afterRaw, 'Nachher');\n\nconst beforeMap = new Map(before.findings.map((f) => [f.id, f]));\nconst afterMap = new Map(after.findings.map((f) => [f.id, f]));\n\nconst resolvedFindings = before.findings.filter((f) => !afterMap.has(f.id));\nconst remainingFindings = after.findings.filter((f) => beforeMap.has(f.id));\nconst newFindings = after.findings.filter((f) => !beforeMap.has(f.id));\n\nconst isIncomplete = before.incomplete || after.incomplete;\nconst incompleteReasons = Array.from(new Set([...before.reasons, ...after.reasons]));\n\nconst scoreDelta = before.overallScore !== null && after.overallScore !== null\n  ? after.overallScore - before.overallScore\n  : null;\nconst totalFindingCountDelta = before.totalFindingCount !== null && after.totalFindingCount !== null\n  ? after.totalFindingCount - before.totalFindingCount\n  : null;\n\nconst pillarDeltas = PILLARS.map((p) => {\n  const b = before.pillars[p.key] || { score: null, status: 'missing', incomplete: true };\n  const a = after.pillars[p.key] || { score: null, status: 'missing', incomplete: true };\n  const delta = b.score !== null && a.score !== null ? a.score - b.score : null;\n  return {\n    key: p.key,\n    label: p.label,\n    beforeScore: b.score,\n    afterScore: a.score,\n    delta,\n    beforeStatus: b.status,\n    afterStatus: a.status,\n    incomplete: Boolean(b.incomplete || a.incomplete),\n  };\n});\n\nconst sameSnapshotWarning = Boolean(\n  (before.proof && after.proof && before.proof.payloadSha256 && before.proof.payloadSha256 === after.proof.payloadSha256) ||\n  (after.cached && before.domain && after.domain && before.domain === after.domain)\n);\n\nlet statusCode = 'UNCHANGED';\nlet statusLabel = 'Keine Veränderung in der Stichprobe';\nif (isIncomplete) {\n  statusCode = 'INCOMPLETE';\n  statusLabel = 'Prüfung unvollständig';\n} else if ((scoreDelta !== null && scoreDelta < 0) || newFindings.length > 0) {\n  statusCode = 'REGRESSION';\n  statusLabel = 'Verschlechterung erkannt';\n} else if ((scoreDelta !== null && scoreDelta > 0) || resolvedFindings.length > 0) {\n  statusCode = 'IMPROVED';\n  statusLabel = 'Verbesserung messbar';\n}\n\nreturn [\n  {\n    json: {\n      projektName: String(cfg.projektName || 'Shop Release-Abnahme'),\n      releaseReferenz: String(cfg.releaseReferenz || ''),\n      beforeUrl: String(cfg.beforeUrl || before.url || ''),\n      afterUrl: String(cfg.afterUrl || after.url || ''),\n      outputDateiname: String(cfg.outputDateiname || ''),\n      domain: after.domain || before.domain || String(cfg.afterUrl || cfg.beforeUrl || 'shop'),\n      generatedAtIso: new Date().toISOString(),\n      statusCode,\n      statusLabel,\n      isIncomplete,\n      incompleteReasons,\n      sameSnapshotWarning,\n      scoreDelta,\n      totalFindingCountDelta,\n      sampleScope: 'Sichtbare Top-Befunde aus website-360-check (max. 2 je Säule für DSGVO und BFSG).',\n      resolvedFindings: isIncomplete ? [] : resolvedFindings,\n      remainingFindings,\n      newFindings: isIncomplete ? [] : newFindings,\n      counts: {\n        resolved: isIncomplete ? null : resolvedFindings.length,\n        remaining: remainingFindings.length,\n        new: isIncomplete ? null : newFindings.length,\n      },\n      pillarDeltas,\n      before,\n      after,\n      fullAuditUrl: 'https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=bundle-360-199&src=n8n-abnahme',\n      rawFindingsNotice: 'Keine Rechtsberatung, keine amtliche Zertifizierung und kein BFSG-Konformitätsnachweis.',\n    },\n  },\n];\n"
+      },
+      "id": "abn-node-delta",
+      "name": "Delta & Vollständigkeits-Prüfung",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Erzeugt ein lokales, druckfertiges deutsches HTML Abnahme-Protokoll (Vorher vs. Nachher).\n// Kein automatischer Versand an Dritte, keine Rechtsberatung, keine BFSG-Zertifizierung.\nconst d = $input.first().json || {};\n\nfunction esc(value) {\n  return String(value ?? '')\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;')\n    .replace(/'/g, '&#39;');\n}\n\nfunction fmtScore(val) {\n  return val === null || val === undefined || !Number.isFinite(Number(val)) ? '—' : String(Number(val)) + ' / 100';\n}\n\nfunction fmtDelta(val) {\n  if (val === null || val === undefined || !Number.isFinite(Number(val))) return '—';\n  const n = Number(val);\n  if (n > 0) return '+' + String(n);\n  return String(n);\n}\n\nfunction fmtDate(iso) {\n  if (!iso) return '—';\n  const dt = new Date(iso);\n  if (Number.isNaN(dt.getTime())) return String(iso);\n  return dt.toLocaleString('de-DE', {\n    timeZone: 'Europe/Berlin',\n    year: 'numeric',\n    month: '2-digit',\n    day: '2-digit',\n    hour: '2-digit',\n    minute: '2-digit',\n  }) + ' CET/CEST';\n}\n\nfunction slug(s) {\n  return String(s || 'shop')\n    .toLowerCase()\n    .replace(/^https?:\\/\\//, '')\n    .replace(/[^a-z0-9.-]+/g, '-')\n    .replace(/^-+|-+$/g, '')\n    .slice(0, 60) || 'shop';\n}\n\nfunction badgeClass(code) {\n  if (code === 'INCOMPLETE') return 'badge-amber';\n  if (code === 'REGRESSION') return 'badge-red';\n  if (code === 'IMPROVED') return 'badge-green';\n  return 'badge-slate';\n}\n\nfunction renderFindingsList(items, emptyText) {\n  const list = Array.isArray(items) ? items : [];\n  if (list.length === 0) {\n    return '<p class=\"muted\">' + esc(emptyText) + '</p>';\n  }\n  return '<ul class=\"finding-list\">' + list.map((f) => {\n    const meta = [\n      String(f.pillar || '').toUpperCase(),\n      f.ruleId ? f.ruleId : null,\n      f.severity ? 'Schweregrad: ' + f.severity : null,\n      f.legalRef ? f.legalRef : null,\n    ].filter(Boolean).join(' · ');\n    return '<li><strong>' + esc(f.title) + '</strong><br><span class=\"meta\">' + esc(meta) + '</span></li>';\n  }).join('') + '</ul>';\n}\n\nconst datePart = String(d.generatedAtIso || new Date().toISOString()).slice(0, 10);\nconst safeCustomName = String(d.outputDateiname || '').trim().replace(/[^a-zA-Z0-9._-]+/g, '-');\nconst fileName = safeCustomName\n  ? (safeCustomName.toLowerCase().endsWith('.html') ? safeCustomName : safeCustomName + '.html')\n  : ('abnahme-protokoll-' + slug(d.domain) + '-' + datePart + '.html');\n\nconst before = d.before || {};\nconst after = d.after || {};\nconst pillarRows = (Array.isArray(d.pillarDeltas) ? d.pillarDeltas : []).map((p) => {\n  const statusText = p.incomplete\n    ? ('unvollständig (' + p.beforeStatus + ' → ' + p.afterStatus + ')')\n    : (p.beforeStatus + ' → ' + p.afterStatus);\n  const deltaCls = p.delta === null ? '' : (p.delta > 0 ? 'delta-pos' : (p.delta < 0 ? 'delta-neg' : ''));\n  return '<tr>' +\n    '<td><strong>' + esc(p.label) + '</strong></td>' +\n    '<td>' + esc(fmtScore(p.beforeScore)) + '</td>' +\n    '<td>' + esc(fmtScore(p.afterScore)) + '</td>' +\n    '<td class=\"' + esc(deltaCls) + '\">' + esc(fmtDelta(p.delta)) + '</td>' +\n    '<td>' + esc(statusText) + '</td>' +\n  '</tr>';\n}).join('');\n\nconst incompleteBanner = d.isIncomplete\n  ? '<section class=\"alert alert-warn\" role=\"alert\">' +\n      '<h2>Prüfung unvollständig — keine belastbare Abnahme-Aussage möglich</h2>' +\n      '<p>Mindestens ein Lauf oder eine Prüfsäule war begrenzt, blockiert, client-seitig gerendert oder nicht erreichbar. Fehlende Werte werden <strong>nicht</strong> als 0 Befunde gewertet.</p>' +\n      '<ul>' + (Array.isArray(d.incompleteReasons) ? d.incompleteReasons : []).map((r) => '<li>' + esc(r) + '</li>').join('') + '</ul>' +\n    '</section>'\n  : '';\n\nconst cacheBanner = d.sameSnapshotWarning\n  ? '<section class=\"alert alert-info\" role=\"note\">' +\n      '<strong>Hinweis zum 5-Minuten-API-Cache:</strong> Vorher- und Nachher-Lauf lieferten denselben Prüf-Snapshot. Bitte bei identischer URL mindestens 5 Minuten nach dem Deployment warten oder zwei getrennte URLs (z.&nbsp;B. Alt-Live vs. Staging) vergleichen.' +\n    '</section>'\n  : '';\n\nconst resolvedBlock = d.isIncomplete\n  ? '<p class=\"muted\">Wegen unvollständiger Prüfung nicht als „behoben“ ausgewiesen.</p>'\n  : renderFindingsList(d.resolvedFindings, 'Keine sichtbaren Top-Befunde in der Stichprobe weggefallen.');\n\nconst newBlock = d.isIncomplete\n  ? '<p class=\"muted\">Wegen unvollständiger Prüfung nicht vollständig berechenbar.</p>'\n  : renderFindingsList(d.newFindings, 'Keine neuen sichtbaren Top-Befunde in der Stichprobe.');\n\nconst proofLine = (label, scan) => {\n  if (!scan || scan.incomplete || !scan.proof || !scan.proof.payloadSha256) {\n    return '<li><strong>' + esc(label) + ':</strong> Kein belastbares Siegel (Prüfung unvollständig oder kein Proof-Block)</li>';\n  }\n  return '<li><strong>' + esc(label) + ':</strong> <code>' + esc(String(scan.proof.payloadSha256).slice(0, 24)) + '…</code> (alg: ' + esc(scan.proof.alg || 'Ed25519') + ', kid: <code>' + esc(scan.proof.kid || '—') + '</code>)</li>';\n};\n\nconst htmlReport = [\n  '<!doctype html>',\n  '<html lang=\"de\">',\n  '<head>',\n  '  <meta charset=\"utf-8\">',\n  '  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">',\n  '  <title>Abnahme-Protokoll — ' + esc(d.projektName) + ' (' + esc(d.domain) + ')</title>',\n  '  <style>',\n  '    :root { --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --bg:#f8fafc; --card:#ffffff; }',\n  '    * { box-sizing:border-box; }',\n  '    body { margin:0; padding:32px 20px; font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); line-height:1.5; }',\n  '    .sheet { max-width:960px; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:32px; }',\n  '    header { display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; border-bottom:1px solid var(--line); padding-bottom:20px; margin-bottom:24px; }',\n  '    h1 { margin:0 0 6px; font-size:24px; line-height:1.25; }',\n  '    h2 { margin:24px 0 10px; font-size:17px; }',\n  '    h3 { margin:0 0 8px; font-size:15px; }',\n  '    p { margin:0 0 10px; }',\n  '    .meta { color:var(--muted); font-size:13px; }',\n  '    .muted { color:var(--muted); font-size:14px; }',\n  '    .badge { display:inline-block; padding:6px 12px; border-radius:999px; font-size:13px; font-weight:700; letter-spacing:0.01em; align-self:flex-start; }',\n  '    .badge-amber { background:#fef3c7; color:#92400e; border:1px solid #f59e0b; }',\n  '    .badge-green { background:#dcfce7; color:#166534; border:1px solid #22c55e; }',\n  '    .badge-red { background:#fee2e2; color:#991b1b; border:1px solid #ef4444; }',\n  '    .badge-slate { background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; }',\n  '    .alert { padding:14px 16px; border-radius:8px; margin:0 0 18px; font-size:14px; }',\n  '    .alert h2 { margin:0 0 6px; font-size:16px; }',\n  '    .alert ul { margin:6px 0 0 18px; padding:0; }',\n  '    .alert-warn { background:#fffbeb; border:1px solid #f59e0b; color:#78350f; }',\n  '    .alert-info { background:#eff6ff; border:1px solid #93c5fd; color:#1e3a8a; }',\n  '    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:20px; }',\n  '    .kpi { border:1px solid var(--line); border-radius:8px; padding:12px 14px; background:#fcfcfd; }',\n  '    .kpi-label { font-size:12px; color:var(--muted); display:block; }',\n  '    .kpi-value { font-size:20px; font-weight:700; margin-top:2px; display:block; }',\n  '    table { width:100%; border-collapse:collapse; font-size:14px; margin-top:8px; }',\n  '    th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); }',\n  '    th { font-size:12px; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); background:#f8fafc; }',\n  '    .delta-pos { color:#166534; font-weight:700; }',\n  '    .delta-neg { color:#991b1b; font-weight:700; }',\n  '    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin-top:8px; }',\n  '    .card { border:1px solid var(--line); border-radius:8px; padding:14px; }',\n  '    .finding-list { margin:0; padding-left:18px; font-size:14px; }',\n  '    .finding-list li { margin-bottom:8px; }',\n  '    code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; background:#f1f5f9; padding:1px 5px; border-radius:4px; }',\n  '    .legal { margin-top:28px; padding-top:16px; border-top:1px solid var(--line); font-size:13px; color:var(--muted); }',\n  '    .cta { margin-top:16px; padding:14px 16px; border:1px solid var(--line); border-radius:8px; background:#f8fafc; font-size:14px; }',\n  '    .cta a { color:#0f172a; font-weight:600; }',\n  '    @media print { body { background:#fff; padding:0; } .sheet { border:none; border-radius:0; padding:0; } .no-print { display:none; } }',\n  '  </style>',\n  '</head>',\n  '<body>',\n  '  <main class=\"sheet\">',\n  '    <header>',\n  '      <div>',\n  '        <p class=\"meta\">Technisches Abnahme-Protokoll (Vorher / Nachher) · Lokal erzeugt</p>',\n  '        <h1>' + esc(d.projektName) + '</h1>',\n  '        <p class=\"meta\">Domain: <code>' + esc(d.domain) + '</code>' + (d.releaseReferenz ? ' · Release: <code>' + esc(d.releaseReferenz) + '</code>' : '') + ' · Erstellt: ' + esc(fmtDate(d.generatedAtIso)) + '</p>',\n  '        <p class=\"meta\">Vorher: <code>' + esc(d.beforeUrl) + '</code> (' + esc(fmtDate(before.auditedAtIso)) + ')<br>Nachher: <code>' + esc(d.afterUrl) + '</code> (' + esc(fmtDate(after.auditedAtIso)) + ')</p>',\n  '      </div>',\n  '      <span class=\"badge ' + esc(badgeClass(d.statusCode)) + '\">' + esc(d.statusLabel) + '</span>',\n  '    </header>',\n  incompleteBanner,\n  cacheBanner,\n  '    <section class=\"kpis\" aria-label=\"Kennzahlen im Vergleich\">',\n  '      <div class=\"kpi\"><span class=\"kpi-label\">Gesamt-Score Vorher</span><span class=\"kpi-value\">' + esc(fmtScore(before.overallScore)) + '</span></div>',\n  '      <div class=\"kpi\"><span class=\"kpi-label\">Gesamt-Score Nachher</span><span class=\"kpi-value\">' + esc(fmtScore(after.overallScore)) + '</span></div>',\n  '      <div class=\"kpi\"><span class=\"kpi-label\">Score-Delta</span><span class=\"kpi-value\">' + esc(fmtDelta(d.scoreDelta)) + '</span></div>',\n  '      <div class=\"kpi\"><span class=\"kpi-label\">Abdeckung (Vorher → Nachher)</span><span class=\"kpi-value\">' + esc((before.coverage || '—') + ' → ' + (after.coverage || '—')) + '</span></div>',\n  '      <div class=\"kpi\"><span class=\"kpi-label\">Befunde gesamt (Delta)</span><span class=\"kpi-value\">' + esc(d.totalFindingCountDelta === null ? '—' : fmtDelta(d.totalFindingCountDelta)) + '</span></div>',\n  '    </section>',\n  '    <section>',\n  '      <h2>Vergleich nach Prüfsäulen</h2>',\n  '      <table>',\n  '        <thead><tr><th>Säule</th><th>Vorher</th><th>Nachher</th><th>Delta</th><th>Status</th></tr></thead>',\n  '        <tbody>' + pillarRows + '</tbody>',\n  '      </table>',\n  '    </section>',\n  '    <section>',\n  '      <h2>Befund-Delta (Stichprobe)</h2>',\n  '      <p class=\"meta\">' + esc(d.sampleScope || 'Sichtbare Top-Befunde aus website-360-check (max. 2 je Säule für DSGVO und BFSG).') + '</p>',\n  '      <div class=\"grid-2\">',\n  '        <div class=\"card\"><h3>Behobene sichtbare Top-Befunde (' + esc(d.counts && d.counts.resolved !== null ? String(d.counts.resolved) : '—') + ')</h3>' + resolvedBlock + '</div>',\n  '        <div class=\"card\"><h3>Weiterhin offene sichtbare Top-Befunde (' + esc(d.counts ? String(d.counts.remaining) : '0') + ')</h3>' + renderFindingsList(d.remainingFindings, 'Keine unveränderten sichtbaren Top-Befunde in der Stichprobe.') + '</div>',\n  '      </div>',\n  '      <div class=\"card\" style=\"margin-top:16px\"><h3>Neu aufgetretene sichtbare Top-Befunde (' + esc(d.counts && d.counts.new !== null ? String(d.counts.new) : '—') + ')</h3>' + newBlock + '</div>',\n  '    </section>',\n  '    <section>',\n  '      <h2>Kryptografische Prüfnachweise (Ed25519)</h2>',\n  '      <ul class=\"finding-list\">' + proofLine('Vorher', before) + proofLine('Nachher', after) + '</ul>',\n  '      <p class=\"meta\">Öffentlicher Prüfer: <code>https://liebreichsoftware.com/verify/</code></p>',\n  '    </section>',\n  '    <section class=\"legal\">',\n  '      <p><strong>Rechts- &amp; Methodenhinweis:</strong> Dies ist eine automatisierte technische Erst- und Vergleichsprüfung einzelner URLs (keine 250-Seiten-Tiefenprüfung). Sie stellt <strong>keine Rechtsberatung, keine amtliche Zertifizierung und keinen BFSG-Konformitätsnachweis</strong> dar. Eine vollständige Barrierefreiheitsbewertung nach WCAG 2.2 AA / EN 301 549 erfordert ergänzend manuelle Tests (z.&nbsp;B. Tastaturbedienung, Fokusreihenfolge, Screenreader und Checkout-Prozesse).</p>',\n  '      <p><strong>Hinweis zu § 1 / § 3 Abs. 3 BFSG:</strong> Ob ein Online-Shop unter das Barrierefreiheitsstärkungsgesetz fällt oder ggf. unter Ausnahmen (z.&nbsp;B. Kleinstunternehmer bei Dienstleistungen gemäß § 3 Abs. 3 BFSG i.&nbsp;V.&nbsp;m. § 1 BFSG) fällt, ist individuell rechtlich zu prüfen. Dieses Protokoll wird <strong>ausschließlich lokal erzeugt</strong>; es erfolgt kein automatischer E-Mail- oder Drittanbieter-Versand.</p>',\n  '    </section>',\n  '    <aside class=\"cta no-print\">',\n  '      <strong>Optional — vollständige 250-Seiten-360°-Prüfung:</strong> Bei Bedarf können Sie ein vertieftes Audit (BFSG/WCAG 2.2 AA, DSGVO/§ 25 TDDDG, § 5 DDG Impressum &amp; Cyber inkl. Maßnahmenliste) optional beauftragen: ' +\n  '      <a href=\"' + esc(d.fullAuditUrl || 'https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=bundle-360-199&src=n8n-abnahme') + '\" rel=\"noopener noreferrer\">360°-Audit-Paket ansehen (199 € Endpreis gemäß § 19 UStG, keine MwSt.) →</a>',\n  '    </aside>',\n  '  </main>',\n  '</body>',\n  '</html>',\n].filter(Boolean).join('\\n') + '\\n';\n\nconst base64Html = Buffer.from(htmlReport, 'utf8').toString('base64');\n\nreturn [\n  {\n    json: {\n      ...d,\n      fileName,\n      bytes: Buffer.byteLength(htmlReport, 'utf8'),\n      htmlReport,\n    },\n    binary: {\n      report: {\n        data: base64Html,\n        mimeType: 'text/html',\n        fileName,\n      },\n    },\n  },\n];\n"
+      },
+      "id": "abn-node-html",
+      "name": "HTML Abnahme-Protokoll erstellen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Shop-Konfiguration (Vorher/Nachher)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shop-Konfiguration (Vorher/Nachher)": {
+      "main": [
+        [
+          {
+            "node": "Check 1 — Vorher (Baseline)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check 1 — Vorher (Baseline)": {
+      "main": [
+        [
+          {
+            "node": "Check 2 — Nachher (Release)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check 2 — Nachher (Release)": {
+      "main": [
+        [
+          {
+            "node": "Delta & Vollständigkeits-Prüfung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delta & Vollständigkeits-Prüfung": {
+      "main": [
+        [
+          {
+            "node": "HTML Abnahme-Protokoll erstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

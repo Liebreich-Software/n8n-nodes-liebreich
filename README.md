@@ -91,9 +91,18 @@ All list inputs accept comma- or newline-separated values, or a JSON array when 
 
 Import-ready workflows live in [`examples/`](examples/):
 
+- [`shop-abnahme-vorher-nachher-360-bfsg.json`](examples/shop-abnahme-vorher-nachher-360-bfsg.json) — **zero-dependency** German Shopify/Shopware/WooCommerce agency release check (before & after fix via standard HTTP Request + Code nodes)
 - [`nis2-quarterly-supplier-audit.workflow.json`](examples/nis2-quarterly-supplier-audit.workflow.json) — quarterly NIS2/DORA supplier KYB dossier run
 - [`dach-lead-enrichment-impressum-vat.workflow.json`](examples/dach-lead-enrichment-impressum-vat.workflow.json) — DACH lead enrichment via Impressum + VIES VAT
 - [`daily-cisa-kev-epss-jira-triage.workflow.json`](examples/daily-cisa-kev-epss-jira-triage.workflow.json) — daily CISA KEV/EPSS CVE triage into Jira
+
+### Shop-Abnahme vor & nach dem Fix (Zero-Dependency Workflow, DE)
+
+[`examples/shop-abnahme-vorher-nachher-360-bfsg.json`](examples/shop-abnahme-vorher-nachher-360-bfsg.json) imports directly into any n8n instance using only built-in nodes (`Manual Trigger`, `Set`, `HTTP Request`, `Code`) — **no community node or extra npm package required**:
+
+1. Calls `POST https://liebreichsoftware.com/api/v1/website-360-check` twice (before & after release) on a client-approved shop URL (`beforeUrl` / `afterUrl`; works on the public free tier at 8 req/min or with optional `X-API-Key` for 120 req/min).
+2. Computes the score & visible top-finding delta (`behoben` / `offen` / `neu`) across all 4 pillars (DSGVO/§ 25 TDDDG, BFSG/WCAG 2.2 AA, § 5 DDG Impressum, Cyber/DNS/TLS) with an explicit **`Prüfung unvollständig`** guard when `coverage === "limited"`, `overallScore == null`, or any pillar is blocked/client-rendered.
+3. Outputs a local, print-ready German HTML Abnahme-Protokoll (`json.htmlReport` & downloadable `binary.report`) — **zero auto-sending**, **no BFSG certification claim**, explicit **§ 1 / § 3 Abs. 3 BFSG** note, and optional link to the [250-page 360° audit (`199 €` final price per § 19 UStG)](https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=bundle-360-199&src=n8n-abnahme). Note the 5-minute API cache (`CACHE_TTL_SECONDS = 300`): compare two distinct URLs (e.g. old live vs. staging) or wait ≥ 5 minutes after deployment before running the second check on the same URL.
 
 ## AI Agent usage
 
