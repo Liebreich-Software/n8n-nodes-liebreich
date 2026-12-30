@@ -1,11 +1,12 @@
-# n8n-nodes-liebreich (`v1.1.3`)
+# n8n-nodes-liebreich (`v1.2.0`)
 
-Official **Liebreich Software** community nodes for [n8n](https://n8n.io) — deterministic **B2B Company Enrichment (Clearbit/Apollo alternative)**, **360° EU Website Compliance (GDPR/TDDDG + WCAG 2.2 AA / EAA / § 14 BFSG + DMARC/TLS)**, **NIS2 & EU DORA Supplier KYB**, [**XRechnung 3.0.2 / ZUGFeRD 2.3 (EN 16931 — `01.01.2027` mandate)**](https://liebreichsoftware.com/tools/de/xrechnung-zugferd-pruefen/), **EU VIES VAT & GLEIF LEI**, **CVE KEV/EPSS Triage**, and **Ed25519 Proof-Carrying Attestation Verification**.
+Official **Liebreich Software** community nodes for [n8n](https://n8n.io) — deterministic **B2B Company Enrichment (Clearbit/Apollo alternative)**, **360° EU Website Compliance (GDPR/TDDDG + WCAG 2.2 AA / EAA / § 14 BFSG + DMARC/TLS)**, **NIS2 & EU DORA Supplier KYB**, **EU CRA Art. 14 / ENISA EUVD Readiness**, [**XRechnung 3.0.2 & KoSIT v1.6.3 25er-Batch Auto-Repair**](https://liebreichsoftware.com/tools/de/xrechnung-zugferd-pruefen/), [**Kreditoren-Gate Incoming E-Rechnung & IBAN-Fraud Firewall**](https://liebreichsoftware.com/de/kreditoren-gate/), **EU VIES VAT & GLEIF LEI**, **CVE KEV/EPSS Triage**, and **Ed25519 Proof-Carrying Attestation Verification**.
 
 ### Two Nodes Included (`usableAsTool: true` for n8n AI Agents)
-1. **`Liebreich Compliance & B2B API` (`LiebreichDirect` — NEW in `v1.1.0`, Zero Apify Required!):**
-   - Calls [`https://liebreichsoftware.com/api/v1/health`](https://liebreichsoftware.com/api/v1/health) and the `/api/v1/` compliance endpoints directly across **11 operations** with **zero credentials required** to test on the public demo tier (`8 req/min`).
-   - Unlock **120 req/min + unmasked B2B contacts & copy-paste HTML fixes** with an optional **`Liebreich Software Direct API`** credential: **[€19 Prepaid Dev/Agent Wallet (500 Pro calls = €0.038/call, never expires, zero subscription)](https://liebreichsoftware.com/pricing/?plan=agent-credits-19)** or **[€49/mo API Pro](https://liebreichsoftware.com/pricing/?plan=api-pro-49)**.
+1. **`Liebreich Compliance & B2B API` (`LiebreichDirect` — `v1.2.0`: `16` Live Direct REST Endpoints, Zero Apify Required!):**
+   - Calls the live Liebreich REST API (`/api/v1/*` at `https://liebreichsoftware.com/api/v1/health`) directly across **16 operations** with **zero credentials required** on the public preview tier (`8 req/min`).
+   - **New in `v1.2.0` (`5` live 2027 endpoints):** `craEnisaCheck` (`POST /cra-enisa-check`), `erechnungBatch25Repair` (`POST /erechnung/batch25/validate-repair`), `kreditorenGateIngest` (`POST /kreditoren-gate/ingest/raw`), `kreditorenGateVerifySeal` (`POST /kreditoren-gate/verify-seal`), and `proLicensePubkey` (`GET /pro-license/pubkey`).
+   - Unlock **120 req/min + unmasked B2B contacts & copy-paste fixes** with an optional **`Liebreich Software Direct API`** credential: **[€19 Prepaid Dev/Agent Wallet (500 Pro calls = €0.038/call, never expires, zero subscription)](https://liebreichsoftware.com/pricing/?plan=agent-credits-19)** or **[€49/mo API Pro](https://liebreichsoftware.com/pricing/?plan=api-pro-49)**.
    - Ready-to-import workflow template: [`examples/b2b-enrichment-and-360-compliance-direct.json`](examples/b2b-enrichment-and-360-compliance-direct.json).
 2. **`Liebreich Pulse` (`LiebreichPulse` — Apify Batch Mode):**
    - Calls our **11/11 public Pay-Per-Event Apify Store actors** through the Apify REST API (`run-sync-get-dataset-items`) for large cloud batch runs.
@@ -13,15 +14,18 @@ Official **Liebreich Software** community nodes for [n8n](https://n8n.io) — de
 - 🌐 Website & Agent Hub: <https://liebreichsoftware.com/agents/>
 - 🧩 Integrations & Pricing: <https://liebreichsoftware.com/pricing/>
 - 🔐 Ed25519 Public Verifier: <https://liebreichsoftware.com/verify/>
+- ⚖️ Art. 28 GDPR DPA & TOMs: <https://liebreichsoftware.com/trust/dpa-toms/>
 - 🛒 Apify Store (11/11 Public): <https://apify.com/liebreich-software>
 
 ## Features
 
-- **11 Direct REST API operations (`LiebreichDirect`)** — zero third-party account needed (`companyEnrich`, `website360`, `bfsgCheck`, `dsgvoCheck`, `nis2Supplier`, `domainAudit`, `impressumCheck`, `vatLeiCheck`, `cveTriage`, `erechnungCheck`, `verifyAttestation`)
+- **16 Direct REST API operations (`LiebreichDirect`):**
+  - **Core Enrichment & Security (11):** `companyEnrich`, `website360`, `bfsgCheck`, `dsgvoCheck`, `nis2Supplier`, `domainAudit`, `impressumCheck`, `vatLeiCheck`, `cveTriage`, `erechnungCheck`, `verifyAttestation`
+  - **EU 2027 Compliance & AP Firewall (5 NEW in `v1.2.0`):** `craEnisaCheck` (ENISA EUVD + CISA KEV + EPSS, `< 32 KiB` CVE IDs only), `erechnungBatch25Repair` (KoSIT `v1.6.3` up to `25` invoices + deterministic Auto-Repair), `kreditorenGateIngest` (RAM-only KoSIT `v1.6.3` + IBAN-Fraud + GoBD Ed25519 seal), `kreditorenGateVerifySeal`, `proLicensePubkey` (live Ed25519 trust anchor `GET`)
 - **8 Apify batch operations (`LiebreichPulse`)** — full backwards compatibility with `v1.0.0`
 - **`usableAsTool: true`** on both nodes — n8n AI Agents invoke every tool natively
-- **Ed25519 Proof-Carrying Attestations** — every compliance & enrichment response includes a tamper-evident Ed25519 signature verifiable against `/.well-known/jwks.json`
-- **Header-based auth** — keys sent strictly via HTTP headers (`X-Liebreich-Api-Key` / `Authorization: Bearer`), never in URL query strings
+- **Ed25519 Proof-Carrying Attestations** — tamper-evident Ed25519 signatures verifiable against `/.well-known/jwks.json` and `/api/v1/pro-license/pubkey`
+- **Header-based auth** — API keys sent strictly via HTTP headers (`X-API-Key` / `X-Liebreich-Api-Key` / `Authorization: Bearer`), never in URL query strings
 - **Zero runtime dependencies** — pure compiled TypeScript, peer-depends only on `n8n-workflow`
 
 ## Installation
@@ -35,7 +39,7 @@ npm install n8n-nodes-liebreich
 npm install n8n-nodes-liebreich --prefix /usr/local/lib/node_modules/n8n
 ```
 
-Then restart n8n. The node **Liebreich Pulse** appears under *Transform* nodes.
+Then restart n8n. Both **Liebreich Compliance & B2B API** and **Liebreich Pulse** appear under *Transform* nodes.
 
 ### n8n Community Nodes (UI)
 
@@ -45,52 +49,51 @@ In n8n: **Settings → Community Nodes → Install** → enter `n8n-nodes-liebre
 
 ## Credentials
 
-Create a credential of type **Liebreich Software (Apify API Token)**:
+1. **Liebreich Software Direct API (Optional)** — used by `LiebreichDirect`:
+   - Leave `apiKey` blank for the free public preview tier (`8 req/min`), or enter a `lb_live_...` / Kreditoren-Gate key for `120 req/min` and paid RAM-only batch/firewall operations. Verified on save via `GET /health`.
+2. **Liebreich Software (Apify API Token)** — used by `LiebreichPulse`:
+   - `apiToken`: Apify API token (`apify_api_…`) verified via `GET /users/me`, sent strictly in `Authorization: Bearer`.
 
-| Field | Description |
-| --- | --- |
-| `apiToken` | Your Apify API token (`apify_api_…`) from <https://console.apify.com/settings/integrations> |
-| `baseUrl` | Apify API base URL, default `https://api.apify.com/v2` |
+## Zero-Egress EU 2027 Compliance Suite (Client-Side & GitHub Actions)
 
-The credential is verified on save via `GET /users/me`. The token is transmitted exclusively in the `Authorization: Bearer` header.
+Sensitive payroll, bill-of-materials, supplier IBAN allowlists, and incident-response payloads **never need to leave your browser RAM or CI runner**. Alongside our REST endpoints above, Liebreich Software maintains a complete **Zero-Egress EU 2027 Compliance-as-Code** suite (`Apache-2.0` GitHub Actions + offline browser workbenches):
 
-## Operations & pricing
-
-| Operation | Actor | Price per item |
+| Mandate (`2026/2027`) | Zero-Egress GitHub Action / CLI | Live Browser Workbench & Pro Offer (`§ 19 UStG` final price) |
 | --- | --- | --- |
-| Audit Supplier NIS2/DORA KYB Dossier | [`vendorpulse-nis2-dora-supplier-kyb-audit`](https://apify.com/liebreich-software/vendorpulse-nis2-dora-supplier-kyb-audit) | $0.15 / dossier |
-| Extract DACH Impressum, CEO & Handelsregister | [`imprintpulse-dach-impressum-extractor`](https://apify.com/liebreich-software/imprintpulse-dach-impressum-extractor) | $0.015 / domain |
-| Verify EU VIES VAT & GLEIF LEI | [`vatpulse-eu-vies-vat-lei-kyb-verifier`](https://apify.com/liebreich-software/vatpulse-eu-vies-vat-lei-kyb-verifier) | $0.01 / entity |
-| Enrich CVEs with CISA KEV, EPSS & NVD | [`secpulse-cve-epss-cisa-kev-enricher`](https://apify.com/liebreich-software/secpulse-cve-epss-cisa-kev-enricher) | $0.008 / CVE |
-| Audit Website Accessibility WCAG 2.2 AA & EU BFSG | [`barrierpulse-wcag-bfsg-accessibility-auditor`](https://apify.com/liebreich-software/barrierpulse-wcag-bfsg-accessibility-auditor) | $0.02 / page |
-| Audit Domain Cyber, DNS, TLS & Spoofing Posture | [`domaintrust-b2b-security-rdap-mcp`](https://apify.com/liebreich-software/domaintrust-b2b-security-rdap-mcp) | $0.015 / domain |
-| Monitor EU TED & German Public Tenders | [`tenderpulse-eu-dach-procurement-ai`](https://apify.com/liebreich-software/tenderpulse-eu-dach-procurement-ai) | $0.04 / tender |
-| Extract Verified B2B Hiring & Tech-Stack Signals | [`atspulse-multi-ats-hiring-signals`](https://apify.com/liebreich-software/atspulse-multi-ats-hiring-signals) | $0.002 / job · $0.01 / signal |
-| *(Portfolio Actor #9 — via Apify API / MCP / Python SDK)* Audit GDPR, Pre-Consent Cookies & Google Fonts | [`privacyguard-gdpr-cookie-fonts-auditor`](https://apify.com/liebreich-software/privacyguard-gdpr-cookie-fonts-auditor) | $0.02 / URL |
+| **German Incoming E-Rechnung & IBAN Fraud (`01.01.2027`)** | [`kreditoren-gate-cli@v1`](https://github.com/Liebreich-Software/kreditoren-gate-cli) | [Kreditoren-Gate Managed Firewall (`79 / 249 €/Mo`)](https://liebreichsoftware.com/de/kreditoren-gate/) · [ZUGFeRD-Brücke v1.0.0 (`290 / 790 €`)](https://liebreichsoftware.com/de/zugferd-bruecke/) |
+| **German Outgoing XRechnung 3.0.2 & KoSIT v1.6.3** | [`xrechnung-en16931-action@v1`](https://github.com/Liebreich-Software/xrechnung-en16931-action) | [Free KoSIT Validator](https://liebreichsoftware.com/tools/de/xrechnung-zugferd-pruefen/) · [25er-Batch + Auto-Repair (`19 €`)](https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=erechnung-batch25-19) · [48h ERP Fix (`390 €`)](https://liebreichsoftware.com/de/e-rechnung-48h-fix/) |
+| **EU CBAM Definitive Regime (`2026–2028+`)** | [`eu-cbam-preflight-action@v1`](https://github.com/Liebreich-Software/eu-cbam-preflight-action) | [EU CBAM Certificate Validator (100% Browser RAM)](https://liebreichsoftware.com/tools/eu-cbam-certificate-validator/) |
+| **EU Pay Transparency Directive (`2023/970`)** | [`eu-pay-transparency-audit-action@v1`](https://github.com/Liebreich-Software/eu-pay-transparency-audit-action) | [EU 5% Gender Pay Gap Auditor (0 PII Egress)](https://liebreichsoftware.com/tools/eu-pay-transparency-gap-audit/) |
+| **EU Battery Passport (`18.02.2027`, EU 2023/1542)** | [`eu-battery-passport-ci-action@v1`](https://github.com/Liebreich-Software/eu-battery-passport-ci-action) | [EU Battery Passport QR & JSON-LD Generator](https://liebreichsoftware.com/tools/eu-battery-passport-generator/) |
+| **EU CRA Art. 14 ENISA & CSAF 2.0 VEX** | [`eu-cra-art14-csaf-action@v1`](https://github.com/Liebreich-Software/eu-cra-art14-csaf-action) | [EU CRA Art. 14 Report Generator](https://liebreichsoftware.com/tools/eu-cra-art14-enisa-report/) · [SBOM & CRA Guard](https://liebreichsoftware.com/apps/sbom-cra-guard/) |
+| **NIS2 / § 32 & § 38 BSIG Incident Drill & Board Training** | [`nis2-bsig32-drill-action@v1`](https://github.com/Liebreich-Software/nis2-bsig32-drill-action) | [§ 32 BSIG 24h Report Generator](https://liebreichsoftware.com/de/nis2-24h-bsi-meldung-generator/) · [§ 38 BSIG Board Training](https://liebreichsoftware.com/de/nis2-geschaeftsleiter-schulung-nachweis/) |
+| **All-in-One 2027 Enterprise Template** | [`eu-compliance-as-code-2027-starter`](https://github.com/Liebreich-Software/eu-compliance-as-code-2027-starter) | [Integration Hub](https://liebreichsoftware.com/integrations.html) |
 
-### Common options (all operations)
+## Apify Batch Operations (`LiebreichPulse`)
 
-- **Actor memory** — `256 MB` or `512 MB`
-- **Actor run timeout (seconds)** — `30–300`, default `120`
-- **Max total charge (USD)** — optional hard budget cap; the Apify API aborts the run once Pay-Per-Event charges exceed the cap. `0` = uncapped.
+| Operation | Actor |
+| --- | --- |
+| Audit Supplier NIS2/DORA KYB Dossier | [`vendorpulse-nis2-dora-supplier-kyb-audit`](https://apify.com/liebreich-software/vendorpulse-nis2-dora-supplier-kyb-audit) |
+| Extract DACH Impressum, CEO & Handelsregister | [`imprintpulse-dach-impressum-extractor`](https://apify.com/liebreich-software/imprintpulse-dach-impressum-extractor) |
+| Verify EU VIES VAT & GLEIF LEI | [`vatpulse-eu-vies-vat-lei-kyb-verifier`](https://apify.com/liebreich-software/vatpulse-eu-vies-vat-lei-kyb-verifier) |
+| Enrich CVEs with CISA KEV, EPSS & NVD | [`secpulse-cve-epss-cisa-kev-enricher`](https://apify.com/liebreich-software/secpulse-cve-epss-cisa-kev-enricher) |
+| Audit Website Accessibility WCAG 2.2 AA & EU BFSG | [`barrierpulse-wcag-bfsg-accessibility-auditor`](https://apify.com/liebreich-software/barrierpulse-wcag-bfsg-accessibility-auditor) |
+| Audit Domain Cyber, DNS, TLS & Spoofing Posture | [`domaintrust-b2b-security-rdap-mcp`](https://apify.com/liebreich-software/domaintrust-b2b-security-rdap-mcp) |
+| Monitor EU TED & German Public Tenders | [`tenderpulse-eu-dach-procurement-ai`](https://apify.com/liebreich-software/tenderpulse-eu-dach-procurement-ai) |
+| Extract Verified B2B Hiring & Tech-Stack Signals | [`atspulse-multi-ats-hiring-signals`](https://apify.com/liebreich-software/atspulse-multi-ats-hiring-signals) |
 
-### Per-operation parameters
+## JetBrains IDE Plugins (`8` Live · Zero Egress) & Atlassian Forge (`19/19` Live)
 
-All list inputs accept comma- or newline-separated values, or a JSON array when used with n8n expressions (e.g. `={{ $json.domains }}`).
-
-- **vendorPulse**: `vendors`, `verifyEuVatVies` (default on), `lookupGleifLei` (default on), `exportAuditArtifacts` (default on)
-- **imprintPulse**: `domains`, `verifyVatVies` (default off), `maxPagesPerDomain` (default 4)
-- **vatPulse**: `queries` (VAT IDs, 20-char LEIs or `VAT|Company Name`), `fuzzySearchLeiByName` (default on)
-- **secPulse**: `cveIds`, `cisaKevRecentDays` (default 0 = full catalog), `cisaKevVendorFilter`, `includeNvdDetails` (default on), `includeEpss` (default on)
-- **barrierPulse**: `urls`, `maxPagesPerSite` (default 3), `checkAccessibilityStatement` (default on)
-- **domainTrust**: `domains`
-- **tenderPulse**: `keywords`, `cpvCodes`, `countries` (default `DEU,AUT,CHE`), `lookbackDays` (default 7), `maxResults` (default 25)
-- **atsPulse**: `companyTargets` (`provider:slug` or career URLs), `roleFilter`, `maxJobsPerCompany` (default 25)
+- **JetBrains Marketplace IDE Plugins (`8` Live · 100% Offline, Zero Egress — IntelliJ / PhpStorm / WebStorm / Rider / PyCharm / DataGrip):**
+  - [XRechnung 3.0 & ZUGFeRD Validator Lite (FREE · #37588)](https://plugins.jetbrains.com/plugin/37588-xrechnung-3-0--zugferd-validator-lite) · [XRechnung 3.0 Pro (#37131)](https://plugins.jetbrains.com/plugin/37131-xrechnung-3-0--zugferd-en-16931-live-validator) · [ZeroLeak Secret & PII Guard (#37129)](https://plugins.jetbrains.com/plugin/37129-zeroleak-secret--pii-guard) · [ZeroLeak Lite (#37739)](https://plugins.jetbrains.com/plugin/37739-zeroleak-secret--pii-guard-lite) · [BFSG & WCAG 2.2 AA Live Guard (#37130)](https://plugins.jetbrains.com/plugin/37130-bfsg--wcag-2-2-aa-live-guard) · [BFSG & WCAG Lite (#37740)](https://plugins.jetbrains.com/plugin/37740-bfsg--wcag-2-2-aa-guard-lite) · [NIS2 & DORA Live Guard (#37721)](https://plugins.jetbrains.com/plugin/37721-nis2--dora-live-compliance-guard) · [dbt Studio (#37929)](https://plugins.jetbrains.com/plugin/37929-dbt-studio) · [All 8 JetBrains Plugins](https://liebreichsoftware.com/apps/jetbrains/)
+- **Atlassian `Runs on Atlassian` Suite — Connect EOS `31.01.2027` Ready (`19/19` Live Zero-Egress Forge Apps):**
+  - [Atlassian Connect EOS (`31.01.2027`) Migration Hub](https://liebreichsoftware.com/atlassian-connect-eos-migration/) · [20% Atlassian Solution Partner Hub](https://liebreichsoftware.com/partners/) · [Steuerberater & Kanzlei Partner Hub](https://liebreichsoftware.com/de/kanzlei-partner/) · [Zero-Egress Trust Center](https://liebreichsoftware.com/trust/) · [DORA Resilience Copilot](https://liebreichsoftware.com/apps/dora-resilience/)
 
 ## Example workflows
 
 Import-ready workflows live in [`examples/`](examples/):
 
+- [`b2b-enrichment-and-360-compliance-direct.json`](examples/b2b-enrichment-and-360-compliance-direct.json) — Direct REST B2B enrichment & 360° compliance flow (zero Apify required)
 - [`shop-abnahme-vorher-nachher-360-bfsg.json`](examples/shop-abnahme-vorher-nachher-360-bfsg.json) — **zero-dependency** German Shopify/Shopware/WooCommerce agency release check (before & after fix via standard HTTP Request + Code nodes)
 - [`nis2-quarterly-supplier-audit.workflow.json`](examples/nis2-quarterly-supplier-audit.workflow.json) — quarterly NIS2/DORA supplier KYB dossier run
 - [`dach-lead-enrichment-impressum-vat.workflow.json`](examples/dach-lead-enrichment-impressum-vat.workflow.json) — DACH lead enrichment via Impressum + VIES VAT
@@ -104,36 +107,15 @@ Import-ready workflows live in [`examples/`](examples/):
 2. Computes the score & visible top-finding delta (`behoben` / `offen` / `neu`) across all 4 pillars (DSGVO/§ 25 TDDDG, BFSG/WCAG 2.2 AA, § 5 DDG Impressum, Cyber/DNS/TLS) with an explicit **`Prüfung unvollständig`** guard when `coverage === "limited"`, `overallScore == null`, or any pillar is blocked/client-rendered.
 3. Outputs a local, print-ready German HTML Abnahme-Protokoll (`json.htmlReport` & downloadable `binary.report`) — **zero auto-sending**, **no BFSG certification claim**, explicit **§ 1 / § 3 Abs. 3 BFSG** note, and optional link to the [250-page 360° audit (`199 €` final price per § 19 UStG)](https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=bundle-360-199&src=n8n-abnahme). Note the 5-minute API cache (`CACHE_TTL_SECONDS = 300`): compare two distinct URLs (e.g. old live vs. staging) or wait ≥ 5 minutes after deployment before running the second check on the same URL.
 
-## AI Agent usage
-
-Because the node sets `usableAsTool`, an n8n **AI Agent** can call any of the 8 operations as a tool. Example system prompt:
-
-> "Use the Liebreich Pulse tool to verify the VAT ID and LEI of the company the user provides, then summarize the KYB risk."
-
-## Error handling
-
-- Missing/invalid inputs raise a `NodeOperationError` with the failing `itemIndex`.
-- Enable **Continue On Fail** on the node (or `continueOnFail()` in Code nodes) to receive `{ "error": "…" }` items instead of aborting the run.
-- Every returned dataset item is mapped with `pairedItem: { item: <index> }`, so downstream nodes keep correct lineage.
-
 ## Development
 
 ```bash
 npm install
+npm run lint    # tsc --noEmit
 npm run build   # tsc + asset copy -> dist/
 npm test        # vitest run
 npm pack --dry-run
 ```
-
-## KoSIT Validator Report (XRechnung 3.0.2), JetBrains IDEs & Atlassian Cloud
-
-- **Free Online XRechnung & ZUGFeRD Validator + KoSIT Validator Report (`XRechnung 3.0.2`, Open-Source KoSIT Validator, 3 Runs · RAM-Only · Ed25519 Seal):** Validate XML/PDF directly in RAM or generate an Open-Source KoSIT v1.6.3 Validator report (**19 € final price per § 19 UStG, no VAT charged**, zero storage, 100% credited toward the 390 € 48h fix if `REJECTED`) -> [liebreichsoftware.com/tools/de/xrechnung-zugferd-pruefen/](https://liebreichsoftware.com/tools/de/xrechnung-zugferd-pruefen/) ([Direct 19 € Report Checkout](https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=kosit-pruefbericht-19))
-- **Zero-Storage CI Release Gate (`<= 16 KB` metadata, `0` XML uploads):** [E-Rechnung Release Gate (`99 €` / `199 €` / month, final price per § 19 UStG)](https://liebreichsoftware.com/de/e-rechnung-release-gate/)
-- **JetBrains Marketplace IDE Plugins (`v2027.2+` · 8 Live · 100% Offline, Zero Egress — IntelliJ / PhpStorm / WebStorm / Rider / PyCharm):**
-  - [XRechnung Lite (#37588)](https://plugins.jetbrains.com/plugin/37588-xrechnung-3-0--zugferd-validator-lite) · [XRechnung Pro (#37131)](https://plugins.jetbrains.com/plugin/37131-xrechnung-3-0--zugferd-en-16931-live-validator) · [ZeroLeak Lite (#37739)](https://plugins.jetbrains.com/plugin/37739-zeroleak-secret--pii-guard-lite) · [ZeroLeak Pro (#37129)](https://plugins.jetbrains.com/plugin/37129-zeroleak-secret--pii-guard) · [BFSG Lite (#37740)](https://plugins.jetbrains.com/plugin/37740-bfsg--wcag-2-2-aa-guard-lite) · [BFSG Pro (#37130)](https://plugins.jetbrains.com/plugin/37130-bfsg--wcag-2-2-aa-live-guard) · [NIS2 & DORA (#37721)](https://plugins.jetbrains.com/plugin/37721-nis2--dora-live-compliance-guard) · [dbt Studio (#37929)](https://plugins.jetbrains.com/plugin/37929-dbt-studio) · [All 8 IDE Plugins](https://liebreichsoftware.com/apps/jetbrains/)
-- **Atlassian `Runs on Atlassian` Suite — Connect EOS `31.01.2027` Ready (`19/19` Live Forge Apps · `19/19` No-Login Sandboxes · `20%` Partner Margin):**
-  - [Connect EOS `31.01.2027` Migration Guide](https://liebreichsoftware.com/apps/connect-eos-2027-forge-migration/) · [20% DACH Partner Hub](https://liebreichsoftware.com/de/partner/atlassian/) · [A4 CISO/Admin Approval Sheet](https://liebreichsoftware.com/de/atlassian-freigabe/) · [VPAT 2.5](https://liebreichsoftware.com/trust/vpat/) · [Trust Center](https://liebreichsoftware.com/trust/) · [DORA Resilience Copilot](https://liebreichsoftware.com/apps/dora-resilience/)
-- **48h ERP E-Invoice Export Fix Pack:** [€390 final price (§ 19 UStG, no VAT charged)](https://liebreichsoftware.com/de/e-rechnung-48h-fix/)
 
 ## Support & license
 
