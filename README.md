@@ -15,7 +15,7 @@ Official **Liebreich Software** community nodes for [n8n](https://n8n.io) — de
 - 🧩 Integrations & Pricing: <https://liebreichsoftware.com/pricing/>
 - 🔐 Ed25519 Public Verifier: <https://liebreichsoftware.com/verify/>
 - ⚖️ Art. 28 GDPR DPA & TOMs: <https://liebreichsoftware.com/trust/dpa-toms/>
-- 🛒 Apify Store (11/11 Public): <https://apify.com/liebreich-software>
+- 🛒 Apify Store (12/12 Public): <https://apify.com/liebreich-software>
 
 ## Features
 
