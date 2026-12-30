@@ -9,7 +9,7 @@ Official **Liebreich Software** community nodes for [n8n](https://n8n.io) — de
    - Unlock **120 req/min + unmasked B2B contacts & copy-paste fixes** with an optional **`Liebreich Software Direct API`** credential: **[€19 Prepaid Dev/Agent Wallet (500 Pro calls = €0.038/call, never expires, zero subscription)](https://liebreichsoftware.com/pricing/?plan=agent-credits-19)** or **[€49/mo API Pro](https://liebreichsoftware.com/pricing/?plan=api-pro-49)**.
    - Ready-to-import workflow template: [`examples/b2b-enrichment-and-360-compliance-direct.json`](examples/b2b-enrichment-and-360-compliance-direct.json).
 2. **`Liebreich Pulse` (`LiebreichPulse` — Apify Batch Mode):**
-   - Calls our **11/11 public Pay-Per-Event Apify Store actors** through the Apify REST API (`run-sync-get-dataset-items`) for large cloud batch runs.
+   - Calls our **12/12 live public Pay-Per-Event Apify Store actors** (`$0` start fee; `8` built-in operations in `LiebreichPulse` + remaining `4` incl. `XRechnung` & `PrivacyGuard` via HTTP Request / MCP) through the Apify REST API (`run-sync-get-dataset-items`) for large cloud batch runs.
 
 - 🌐 Website & Agent Hub: <https://liebreichsoftware.com/agents/>
 - 🧩 Integrations & Pricing: <https://liebreichsoftware.com/pricing/>
@@ -27,6 +27,17 @@ Official **Liebreich Software** community nodes for [n8n](https://n8n.io) — de
 - **Ed25519 Proof-Carrying Attestations** — tamper-evident Ed25519 signatures verifiable against `/.well-known/jwks.json` and `/api/v1/pro-license/pubkey`
 - **Header-based auth** — API keys sent strictly via HTTP headers (`X-API-Key` / `X-Liebreich-Api-Key` / `Authorization: Bearer`), never in URL query strings
 - **Zero runtime dependencies** — pure compiled TypeScript, peer-depends only on `n8n-workflow`
+
+
+## Ready-to-Import Workflow Templates (`templates/` — Apify `$0` Start Fee & Direct REST)
+
+Import directly in n8n via **Workflows → Import from File** (zero hardcoded credentials; set `APIFY_TOKEN` via n8n Credentials or environment variable):
+
+| Template | Nodes & Live Actors | Free Web Companion |
+|---|---|---|
+| [`templates/01-dach-kyb-impressum-vat-domain.json`](templates/01-dach-kyb-impressum-vat-domain.json) | `ImprintPulse` ([`a3fxiZ4ITFjt43mJp`](https://apify.com/liebreich-software/imprintpulse-dach-impressum-extractor)) + `VatPulse` ([`jMxedmeCLXLUsCV5z`](https://apify.com/liebreich-software/vatpulse-eu-vies-vat-lei-kyb-verifier)) + `DomainTrust` ([`Juy7IRQIEBxOpujbH`](https://apify.com/liebreich-software/domaintrust-b2b-security-rdap-mcp)) → normalized DACH KYB JSON | [B2B Enrichment Tool](https://liebreichsoftware.com/tools/b2b-company-enrichment/) |
+| [`templates/02-xrechnung-zugferd-invoice-gate.json`](templates/02-xrechnung-zugferd-invoice-gate.json) | Incoming XML Webhook → `LiebreichDirect` (`erechnungCheck`) + optional disabled Apify bulk node ([`SvOZaVfn0xan5qBrL`](https://apify.com/liebreich-software/xrechnung-zugferd-en16931-validator)) → PASS/FAIL routing with `€19` batch & `€390` 48h-fix links (§ 19 UStG) | [Free KoSIT Validator](https://liebreichsoftware.com/tools/de/xrechnung-zugferd-pruefen/) |
+| [`templates/03-weekly-bfsg-nis2-gdpr-monitor.json`](templates/03-weekly-bfsg-nis2-gdpr-monitor.json) | Weekly Schedule → `BarrierPulse` ([`I9inds8rM7Cb3SioQ`](https://apify.com/liebreich-software/barrierpulse-wcag-bfsg-accessibility-auditor)) + `VendorPulse` ([`L5BdAs2uBXRGEkodZ`](https://apify.com/liebreich-software/vendorpulse-nis2-dora-supplier-kyb-audit)) + `PrivacyGuard` ([`1ahaC5tomXwvmJn1D`](https://apify.com/liebreich-software/privacyguard-gdpr-cookie-fonts-auditor)) → consolidated compliance digest | [41 Live Compliance Tools](https://liebreichsoftware.com/tools/) |
 
 ## Installation
 
